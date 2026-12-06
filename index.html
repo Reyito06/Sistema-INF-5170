@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema Académico INF-5170</title>
+<style>
+body{font-family:Arial;background:#edf1f6;margin:0;color:#222}
+header{background:#003b70;color:white;padding:20px;text-align:center}
+main{max-width:850px;margin:25px auto;background:white;padding:25px;border-radius:10px}
+input,button{padding:12px;margin:7px;border:1px solid #ccc;border-radius:5px}
+button{background:#003b70;color:white;cursor:pointer}
+nav{background:#07518d;padding:12px;text-align:center}
+nav button{background:transparent;border:0;color:white}
+section{display:none}
+section.activa{display:block}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+td,th{border:1px solid #ddd;padding:10px;text-align:left}
+th{background:#003b70;color:white}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Sistema Académico INF-5170</h1>
+<p>Laboratorio de Programación III</p>
+</header>
+
+<main id="login">
+<h2>Iniciar sesión</h2>
+<input id="usuario" placeholder="Usuario"><br>
+<input id="clave" type="password" placeholder="Contraseña"><br>
+<button onclick="entrar()">Ingresar</button>
+<p id="mensaje"></p>
+</main>
+
+<div id="sistema" style="display:none">
+<nav id="menu"></nav>
+
+<main>
+<section id="inicio" class="activa">
+<h2>Menú principal</h2>
+<p>Bienvenido al Sistema Académico INF-5170.</p>
+<p>Selecciona una opción del menú.</p>
+</section>
+
+<section id="estudiantes">
+<h2>Registro de estudiantes</h2>
+<form onsubmit="guardar(event)">
+<input type="hidden" id="indice">
+<input id="nombre" placeholder="Nombre completo" required><br>
+<input id="matricula" placeholder="Matrícula" required><br>
+<input id="correo" type="email" placeholder="Correo electrónico"><br>
+<button>Guardar estudiante</button>
+</form>
+<h3>Estudiantes registrados</h3>
+<table>
+<thead><tr><th>Nombre</th><th>Matrícula</th><th>Correo</th><th>Acción</th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+</section>
+
+<section id="formularios">
+<h2>Formulario de información</h2>
+<form onsubmit="enviarFormulario(event)">
+<input id="asunto" placeholder="Nombre del formulario" required><br>
+<input id="detalle" placeholder="Descripción" required><br>
+<button>Enviar</button>
+</form>
+<p id="resultado"></p>
+</section>
+</main>
+</div>
+
+<script>
+const opciones=[
+["Inicio","inicio"],
+["Estudiantes","estudiantes"],
+["Formularios","formularios"],
+["Cerrar sesión","salir"]
+];
+
+let estudiantes=JSON.parse(localStorage.getItem("estudiantes")||"[]");
+
+function entrar(){
+if(usuario.value==="admin" && clave.value==="12345"){
+login.style.display="none";
+sistema.style.display="block";
+crearMenu();
+mostrar();
+}else{
+mensaje.textContent="Usuario o contraseña incorrectos";
+}
+}
+
+function crearMenu(){
+menu.innerHTML="";
+opciones.forEach(op=>{
+let b=document.createElement("button");
+b.textContent=op[0];
+b.onclick=()=>op[1]==="salir"?location.reload():abrir(op[1]);
+menu.appendChild(b);
+});
+}
+
+function abrir(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("activa"));
+document.getElementById(id).classList.add("activa");
+}
+
+function guardar(e){
+e.preventDefault();
+let i=indice.value;
+let alumno={
+nombre:nombre.value,
+matricula:matricula.value,
+correo:correo.value
+};
+if(i==="") estudiantes.push(alumno);
+else estudiantes[i]=alumno;
+localStorage.setItem("estudiantes",JSON.stringify(estudiantes));
+e.target.reset();
+indice.value="";
+mostrar();
+}
+
+function mostrar(){
+lista.innerHTML="";
+estudiantes.forEach((a,i)=>{
+lista.innerHTML+=`<tr>
+<td>${escapar(a.nombre)}</td>
+<td>${escapar(a.matricula)}</td>
+<td>${escapar(a.correo)}</td>
+<td>
+<button onclick="editar(${i})">Editar</button>
+<button onclick="eliminar(${i})">Eliminar</button>
+</td></tr>`;
+});
+}
+
+function editar(i){
+let a=estudiantes[i];
+nombre.value=a.nombre;
+matricula.value=a.matricula;
+correo.value=a.correo;
+indice.value=i;
+abrir("estudiantes");
+}
+
+function eliminar(i){
+if(confirm("¿Eliminar este registro?")){
+estudiantes.splice(i,1);
+localStorage.setItem("estudiantes",JSON.stringify(estudiantes));
+mostrar();
+}
+}
+
+function enviarFormulario(e){
+e.preventDefault();
+resultado.textContent="Formulario enviado correctamente.";
+e.target.reset();
+}
+
+function escapar(t){
+return String(t).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+</script>
+</body>
+</html>
